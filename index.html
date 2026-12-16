@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCHISTRO — إدارة مشاريع التصميم</title>
+<style>
+
+:root{
+  --bg:#F2F6FA; --surface:#fff; --rail:#EDF2F8; --line:#DCE6F1;
+  --ink:#0F1F2E; --muted:#5E7186;
+  --accent:#1668E3; --accent2:#0B4DB8;
+  --teal:#0E9C8A; --green:#0F8A57; --amber:#B4710A; --red:#C0392B;
+  --shadow:0 1px 2px rgba(15,31,46,.06), 0 10px 26px rgba(15,31,46,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.65 "Segoe UI",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ---------- top brand band ---------- */
+.topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;gap:14px;padding:0 18px;
+  background-color:#fff;
+  background-image:linear-gradient(rgba(22,104,227,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(22,104,227,.055) 1px,transparent 1px);
+  background-size:24px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.brand .name{font-size:19px;font-weight:800;letter-spacing:.4px;color:#0E2C4A}
+.brand .sub{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.6px;margin-top:-3px}
+.topbar-tools{display:flex;gap:6px;margin-inline-start:18px}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#3B5470;display:grid;place-items:center;cursor:pointer;position:relative}
+.icon-btn:hover{border-color:#B9D2F2;color:var(--accent)}
+.icon-btn .dot{position:absolute;top:6px;inset-inline-start:6px;width:7px;height:7px;border-radius:50%;background:#E5484D}
+.userchip{display:flex;align-items:center;gap:10px;padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+.userchip .uinfo{text-align:left;line-height:1.25}
+.userchip b{font-size:12.5px;display:block}
+.userchip span{font-size:11px;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#E7F0FE;color:var(--accent);display:grid;place-items:center;font-weight:800;border:1px solid #CFE1FA}
+
+/* ---------- shell ---------- */
+.shell{flex:1;display:flex;min-height:0}
+.rail{width:238px;flex:0 0 238px;background:var(--rail);border-inline-start:1px solid var(--line);padding:10px 10px 24px;overflow:auto}
+.rail-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;cursor:pointer;color:#25394C;margin-bottom:4px;border:1px solid transparent}
+.rail-item .ic{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+.rail-item .lbl{font-size:13px;font-weight:600}
+.rail-item:hover{background:#E3ECF7}
+.rail-item.active{background:#fff;border-color:var(--line);box-shadow:var(--shadow);color:var(--accent2)}
+.rail-item.active .ic{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rail-sep{height:1px;background:#D8E3EF;margin:10px 6px}
+main#view{flex:1;min-width:0;overflow:auto;padding:18px 22px 44px}
+
+/* ---------- page furniture ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.crumb{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+h1{font-size:20px;margin:0;font-weight:800}
+h2.sec{font-size:13px;color:var(--muted);font-weight:700;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.btn{border-radius:10px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--accent);color:#fff;border:none;box-shadow:0 2px 10px rgba(22,104,227,.28)}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:#B9D2F2;color:var(--accent)}
+.btn-mini{padding:5px 10px;font-size:12px;border-radius:8px}
+.searchbox{position:relative;flex:1;max-width:420px}
+.searchbox input{width:100%;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.searchbox svg{position:absolute;inset-inline-start:12px;top:11px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 12px 20px;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#B9D2F2}
+.tile .ico{color:var(--accent);margin-bottom:10px}
+.tile .t{font-size:13px;font-weight:700}
+.tile .s{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ---------- board ---------- */
+.board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;align-items:start}
+.col{background:#E9F1F8;border:1px solid var(--line);border-radius:12px;padding:8px}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700;color:#31485F;padding:3px 5px 9px}
+.count{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 7px;font-size:11.5px;color:#31485F}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px;cursor:pointer}
+.card:hover{box-shadow:var(--shadow);border-color:#C3D7F0}
+.kv{display:flex;justify-content:flex-start;gap:6px;font-size:11.8px;padding:1.5px 0}
+.kv b{font-weight:600;color:#233A4E}
+.kv span{color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+
+/* ---------- tables ---------- */
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{background:#F5F9FD;font-size:12px;color:#31485F;text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #EEF3F9;font-size:12.8px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFCFF}
+td.num{color:var(--muted);width:44px}
+
+/* ---------- chips ---------- */
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.blue{background:#E7F0FE;color:#1457BE}
+.green{background:#E4F6EE;color:#0C7A4C}
+.amber{background:#FDF2DF;color:#8F5A05}
+.red{background:#FDECEA;color:#A32E22}
+.slate{background:#EAF0F6;color:#3C5570}
+.teal{background:#E1F5F2;color:#0A6F62}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow:auto}
+.tab{padding:10px 2px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:700;font-size:13px;white-space:nowrap}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.pills{display:inline-flex;background:#E9F0F8;border-radius:10px;padding:4px;gap:4px;margin-bottom:14px}
+.pill{padding:6px 15px;border-radius:8px;cursor:pointer;font-size:12.5px;color:#33485E;font-weight:600}
+.pill.active{background:var(--accent);color:#fff}
+
+/* ---------- cards / panels ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:25px;line-height:1.2}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.dl{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;font-size:13px}
+.dl dt{color:var(--muted);font-size:12px}
+.dl dd{margin:0;font-weight:600}
+.bar{height:7px;background:#E9F0F8;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar.teal>i{background:var(--teal)}
+.bar.green>i{background:var(--green)}
+
+/* ---------- timeline ---------- */
+.tl{border-inline-start:2px solid var(--line);margin-inline-start:8px;padding-inline-start:20px}
+.tl-item{position:relative;padding-bottom:18px}
+.tl-item:before{content:"";position:absolute;inset-inline-start:-27px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.tl-item.done:before{background:var(--accent)}
+.tl-item .when{font-size:11.5px;color:var(--muted)}
+
+/* ---------- chat ---------- */
+.chat{display:grid;grid-template-columns:230px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-height:360px}
+.members{background:#F7FAFD;border-inline-end:1px solid var(--line);padding:12px}
+.member{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:9px}
+.member:hover{background:#EDF3FA}
+.member .nm{font-size:12.5px;font-weight:600}
+.member .rl{font-size:10.5px;color:var(--muted)}
+.msgs{padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.msg{max-width:78%;background:#F1F5FA;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.8px}
+.msg.me{align-self:flex-start;background:#E7F0FE;border-color:#CFE1FA}
+.msg .who{font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.composer{display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.composer input{flex:1}
+
+/* ---------- modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(12,26,40,.45);display:none;place-items:center;z-index:60;padding:20px}
+.modal-back.open{display:grid}
+.modal{background:#fff;border-radius:14px;width:min(640px,100%);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(9,25,43,.32)}
+.modal-head{padding:15px 18px;border-bottom:1px solid var(--line);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:16px 18px}
+.modal-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px}
+input:focus,select:focus,textarea:focus{outline:2px solid #CFE1FA;border-color:var(--accent)}
+.checks{display:flex;gap:14px;flex-wrap:wrap;padding-top:4px}
+.checks label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);font-weight:600}
+.checks input{width:auto}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(18px);background:#0F1F2E;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;z-index:90;font-size:13px;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+@media (max-width:1180px){.tiles{grid-template-columns:repeat(3,1fr)}.board{grid-template-columns:repeat(2,1fr)}}
+
+/* ---- revision: dashboard + project head + chat ---- */
+.kpis.k6{grid-template-columns:repeat(6,1fr)}
+.kpi-top{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.kpi-ic{width:22px;height:22px;border-radius:7px;background:#E7F0FE;color:var(--accent);display:grid;place-items:center}
+.ptable th{font-size:11.5px}
+.ptable td{font-size:12.3px;padding:10px 10px}
+.idc{color:var(--accent2);font-size:11.5px;white-space:nowrap;direction:ltr;text-align:right;unicode-bidi:isolate}
+.acts{display:inline-flex;gap:4px}
+.act{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#fff;color:#4A6480;display:grid;place-items:center;cursor:pointer}
+.act:hover{color:var(--accent);border-color:#B9D2F2;background:#F5F9FF}
+.filterstrip{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fbtn{border:1px solid var(--line);background:#fff;color:#3C5570;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-weight:600}
+.fbtn:hover{border-color:#B9D2F2;color:var(--accent)}
+.fbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.proj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.dates{display:flex;gap:10px;flex-wrap:wrap}
+.datebox{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;display:flex;gap:7px;align-items:center}
+.datebox span{color:var(--muted)}
+.proj-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mini-lbl{font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.chatpanel{padding:0;overflow:hidden}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#F7FAFD}
+.chat-brand b{display:block;font-size:13px;letter-spacing:.4px}
+.chat-brand span{font-size:11px;color:var(--muted)}
+.chat-user{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.chat-user b{display:block;font-size:12px}
+.chat-user span{color:var(--muted);font-size:10.5px}
+.msgs{padding:16px;display:flex;flex-direction:column;gap:16px;max-height:520px;overflow:auto;background:#fff}
+.msgrow{display:flex;gap:10px;align-items:flex-start}
+.msgrow.me .msgbody{background:#F3F8FF;border-color:#CFE1FA}
+.msgbody{background:#F7FAFD;border:1px solid var(--line);border-radius:12px;padding:9px 12px;max-width:74%}
+.msgmeta{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);margin-bottom:3px}
+.msgmeta b{color:var(--ink);font-size:12px}
+.msgtext{font-size:12.8px}
+.msgfile{display:inline-flex;align-items:center;gap:7px;margin-top:7px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;color:var(--accent2)}
+.subitems{margin:2px 8px 10px 0;border-inline-start:2px solid #CFE1FA;padding-inline-start:10px}
+.subitem{font-size:12.3px;color:#3C5570;padding:6px 8px;border-radius:8px;cursor:pointer}
+.subitem:hover{background:#E3ECF7;color:var(--accent)}
+.subitem.active{background:#fff;color:var(--accent2);font-weight:700;box-shadow:0 1px 2px rgba(15,31,46,.06)}
+
+/* ---------- v3 additions ---------- */
+.subitems{margin:2px 0 8px}
+.subitem{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;color:#33485E;font-size:12.5px;font-weight:600;border:1px solid transparent;margin-bottom:2px}
+.subitem:hover{background:#E3ECF7}
+.subitem.active{background:#fff;border-color:var(--line);color:var(--accent2);box-shadow:var(--shadow)}
+.subitem .sl{flex:1;text-align:right}
+.sicon{width:25px;height:25px;border-radius:7px;border:1px solid var(--line);background:#fff;color:#4A6480;display:grid;place-items:center;cursor:pointer;flex:0 0 25px}
+.sicon:hover{color:var(--accent);border-color:#B9D2F2;background:#F5F9FF}
+.sicon.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filerow{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:7px}
+.frow-ic{width:32px;height:32px;border-radius:8px;background:#EEF4FC;color:var(--accent);display:grid;place-items:center;flex:0 0 32px}
+.fname{font-weight:700;font-size:12.8px;word-break:break-all}
+.fmeta{font-size:11px;color:var(--muted)}
+.dropzone{border:1.5px dashed #C3D7F0;border-radius:11px;padding:14px;text-align:center;background:#F8FBFF;color:var(--muted);font-size:12.3px;margin-bottom:12px}
+.note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.75}
+.warn{background:#FFF7E8;border:1px solid #F2DDB4;color:#7A5200;border-radius:9px;padding:8px 11px;font-size:11.8px;margin-top:10px;line-height:1.7}
+.proj-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill2{padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#33485E;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.pill2:hover{border-color:#B9D2F2;color:var(--accent)}
+.pill2.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.estgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sumrow{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#31485F;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.sumrow b{color:var(--ink)}
+.secrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.secrow .t{font-size:13px;font-weight:800}
+.secrow .s{font-size:11.5px;color:var(--muted);font-weight:600}
+.mini-acts{display:flex;gap:6px;align-items:center}
+.msgfile{cursor:pointer}
+.msgfile:hover{border-color:#B9D2F2;color:var(--accent)}
+@media (max-width:1180px){.estgrid{grid-template-columns:1fr}.kpis.k6{grid-template-columns:repeat(3,1fr)}}
+
+.act.bldg{color:var(--accent);border-color:#CFE1FA;background:#F3F8FF}
+.act.bldg:hover{background:#E7F0FE}
+.acts{gap:5px}
+
+.linkbtn{background:none;border:none;padding:0;color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.linkbtn:hover{color:var(--accent2)}
+
+.assrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px;font-size:12.5px}
+.assrow span{font-weight:600}
+
+.chipset{display:flex;gap:8px;flex-wrap:wrap}
+.pickchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;cursor:pointer;color:#33485E}
+.pickchip:hover{border-color:#B9D2F2;color:var(--accent)}
+.pickchip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.filegroup{margin-bottom:14px}
+.fgroup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin:0 0 7px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.fgroup-head b{font-size:12.5px;color:var(--ink)}
+.filerow.approved{border-color:#0F8A57;border-inline-start:5px solid var(--green);background:#EFF9F3;box-shadow:0 1px 3px rgba(15,138,87,.14)}
+.filerow.approved .fname{color:#0B6B45;font-weight:800}
+.filerow.approved .frow-ic{background:#DFF3E8;color:#0B6B45}
+.act.on{background:var(--green);border-color:var(--green);color:#fff}
+.act.on:hover{background:#0C7A4C;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+        <rect x="1" y="1" width="36" height="36" rx="9" fill="#1668E3"/>
+        <path d="M11 27.5 19 10.5 27 27.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14.6 21.4h8.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M1 30.5h36" stroke="#0B4DB8" stroke-width="1" opacity=".55"/>
+      </svg>
+      <div>
+        <span class="name">ARCHISTRO</span>
+        <span class="sub">للاستشارات الهندسية</span>
+      </div>
+    </div>
+    <div class="topbar-tools">
+      <button class="icon-btn" title="التنبيهات" data-note="تنبيهات: تسليم لوحة كهربا بعد يومين، مراجعة ملفات فيلا الحياتي"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+      <button class="icon-btn" title="المحادثات" data-note="المحادثات: افتح المشروع وادخل على محادثات الموظفين"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+      <button class="icon-btn" title="جهات الاتصال" data-note="جهات الاتصال: العملاء والمهندسين في القائمة اليمين"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M17 8.5h4M17 12h4M17 15.5h4"/></svg></button>
+    </div>
+    <div class="userchip">
+      <div class="uinfo"><b>مكتب أركسترو</b><span>القاهرة، مصر</span></div>
+      <div class="avatar">أ</div>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="rail" id="rail"></nav>
+    <main id="view"></main>
+  </div>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" multiple style="display:none">
+<script>
+/* =====================================================================
+   ARCHISTRO — prototype v3
+   Single file. No internet. Data + uploaded files stay in this browser.
+   ===================================================================== */
+const DISC = ['معماري','كهربا','ميكانيكا','إنشائي'];
+const STATUS = ['تحت الدراسة','جارية','منتهية','موقوفة'];
+const STATUS_CHIP = {'تحت الدراسة':'slate','جارية':'blue','منتهية':'green','موقوفة':'amber'};
+
+const clients = [
+  {id:'CL-01', name:'م. خالد العبدالعزيز', company:'مجموعة العبدالعزيز', phone:'0100 123 4567', city:'الرياض', projects:3},
+  {id:'CL-02', name:'شركة سجايا للتطوير', company:'سجايا', phone:'0111 884 2200', city:'الرياض', projects:2},
+  {id:'CL-03', name:'د. هالة منصور', company:'مركز منصور الطبي', phone:'0122 770 1188', city:'القاهرة', projects:1},
+  {id:'CL-04', name:'م. أحمد سالم', company:'مقاولات النيل', phone:'0106 442 9013', city:'الجيزة', projects:2},
+  {id:'CL-05', name:'جمعية البر الخيرية', company:'جمعية البر', phone:'013 882 4411', city:'الدمام', projects:1}
+];
+
+const engineers = [
+  {id:'EN-01', name:'م. إبراهيم عادل', role:'مدير قسم', disc:'كهربا', active:4},
+  {id:'EN-02', name:'م. سارة فؤاد', role:'مدير قسم', disc:'معماري', active:3},
+  {id:'EN-03', name:'م. مصطفى كامل', role:'مدير قسم', disc:'إنشائي', active:3},
+  {id:'EN-04', name:'م. نور الدين حسن', role:'مدير قسم', disc:'ميكانيكا', active:2},
+  {id:'EN-05', name:'م. ياسمين صبري', role:'مهندس', disc:'كهربا', active:2}
+];
+
+const projects = [
+  {id:'INS-KF-cc-2026-11-24-2', section:'كهربا', name:'صفيه محمد العياني', client:'م. خالد العبدالعزيز', manager:'م. إبراهيم عادل',
+   status:'جارية', fin:'لم يتم التحديد بعد', site:'السعودية - أبها', disc:['معماري','كهربا'], progress:45,
+   start:'24-11-2026', end:'15-12-2026', engineers:3, tasks:4},
+  {id:'INS-KF-cc-2026-11-25-2', section:'ميكانيكا', name:'شركة النخيل للتطوير', client:'شركة سجايا للتطوير', manager:'م. إبراهيم عادل',
+   status:'جارية', fin:'متعاقد', site:'السعودية - الرياض', disc:['كهربا','ميكانيكا'], progress:62,
+   start:'25-11-2026', end:'12-12-2026', engineers:2, tasks:3},
+  {id:'INS-KF-cc-2026-11-17-1', section:'إنشائي', name:'المقاول الهندسي', client:'م. أحمد سالم', manager:'م. سارة فؤاد',
+   status:'جارية', fin:'مبدئي', site:'السعودية - جدة', disc:['معماري','إنشائي'], progress:78,
+   start:'17-11-2026', end:'15-12-2026', engineers:4, tasks:6},
+  {id:'INS-KF-cc-2026-11-10-1', section:'كهربا', name:'فيلا الحياتي', client:'م. خالد العبدالعزيز', manager:'م. مصطفى كامل',
+   status:'جارية', fin:'مستخلص ١', site:'السعودية - الرياض', disc:['كهربا'], progress:90,
+   start:'10-11-2026', end:'20-12-2026', engineers:2, tasks:2},
+  {id:'INS-KF-cc-2026-10-15-1', section:'ميكانيكا', name:'أحمد علي الشرعبي', client:'جمعية البر الخيرية', manager:'م. نور الدين حسن',
+   status:'جارية', fin:'مبدئي', site:'السعودية - الدمام', disc:['ميكانيكا'], progress:38,
+   start:'15-10-2026', end:'31-12-2026', engineers:1, tasks:5},
+  {id:'INS-KF-cc-2026-09-14-1', section:'معماري', name:'مدرسة الأندلس الدولية', client:'م. أحمد سالم', manager:'م. سارة فؤاد',
+   status:'منتهية', fin:'مستخلص ٢', site:'مصر - الجيزة', disc:['معماري','إنشائي','كهربا'], progress:100,
+   start:'14-09-2026', end:'30-11-2026', engineers:3, tasks:0},
+  {id:'INS-KF-cc-2026-10-27-1', section:'معماري', name:'مركز منصور الطبي', client:'د. هالة منصور', manager:'م. سارة فؤاد',
+   status:'تحت الدراسة', fin:'مبدئي', site:'مصر - القاهرة', disc:['معماري','كهربا','ميكانيكا'], progress:12,
+   start:'27-10-2026', end:'05-02-2027', engineers:0, tasks:3},
+  {id:'INS-KF-cc-2026-10-02-1', section:'إنشائي', name:'فيلا الروابي', client:'م. خالد العبدالعزيز', manager:'م. سارة فؤاد',
+   status:'موقوفة', fin:'مبدئي', site:'السعودية - الرياض', disc:['معماري','إنشائي'], progress:27,
+   start:'02-10-2026', end:'01-03-2027', engineers:1, tasks:2},
+  {id:'INS-KF-cc-2026-08-19-1', section:'الكل', name:'مركز بيانات - عقد إشراف', client:'شركة سجايا للتطوير', manager:'م. إبراهيم عادل',
+   status:'منتهية', fin:'مبدئي', site:'السعودية - الرياض', disc:['كهربا','ميكانيكا'], progress:100,
+   start:'19-08-2026', end:'01-12-2026', engineers:0, tasks:0}
+];
+
+const DEFAULT_CHAT = [
+  {who:'م/ حسن', role:'مهندس تنفيذ', ts:'2026-12-12T16:30:00', me:false, text:'هندسه انت خاطط الخزان جنب السور فوق ٣٥سم من الجدار ومش تحتاج تقرير ٣٥سم احط قواعد السور فين'},
+  {who:'م/ حسن', role:'مهندس تنفيذ', ts:'2026-12-12T16:36:00', me:false, text:'تمام يا هندسة'},
+  {who:'م/ إبراهيم عادل', role:'مدير المشروع', ts:'2026-12-12T16:36:00', me:true, text:'ابعتلى ملف المخططات بعد التعديل وأنا أراجعه وأرد عليك'},
+  {who:'م/ حسن', role:'مهندس تنفيذ', ts:'2026-12-13T09:40:00', me:false, text:'اتفضل ملف جديد المخططات الكهربائية', demoFile:'المخططات الكهربائية.dwg'}
+];
+
+const I = {
+  home:'<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+  project:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/>',
+  client:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  engineer:'<circle cx="12" cy="7.5" r="3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><path d="M18.5 4.5 21 6.5 18.5 8.5"/>',
+  file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
+  print:'<path d="M7 8V3h10v5M7 18H5V9h14v9h-2"/><rect x="7" y="14" width="10" height="7"/>',
+  upload:'<path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  download:'<path d="M12 4v12"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/>',
+  building:'<rect x="5.5" y="3" width="13" height="18" rx="1.6"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  chatDots:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/>',
+
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="m4 12.5 5 5L20 6.5"/>',
+  alert:'<path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17.2v.1"/>'
+};
+function svg(name, size){ size = size||19; return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(I[name]||'')+'</svg>'; }
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2800); }
+function chip(text){ const k = STATUS_CHIP[text]||'slate'; return '<span class="chip '+k+'">'+esc(text)+'</span>'; }
+function discChips(list){ return (list||[]).map(d=>'<span class="chip '+(d==='كهربا'?'blue':d==='معماري'?'teal':d==='ميكانيكا'?'amber':'slate')+'">'+esc(d)+'</span>').join(' '); }
+function fmtSize(b){ if(!b && b!==0) return ''; if(b < 1024) return b+' بايت'; if(b < 1048576) return (b/1024).toFixed(0)+' كيلو'; return (b/1048576).toFixed(1)+' ميجا'; }
+function extOf(name){ const p = String(name||'').split('.'); return p.length>1 ? p.pop().toUpperCase() : 'ملف'; }
+function fmtDate(ts){ const d = new Date(ts); const p = n => String(n).padStart(2,'0'); return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtChatTime(ts){ const d = new Date(ts); const p = n => String(n).padStart(2,'0'); let h=d.getHours(); const ap = h<12?'AM':'PM'; h = h%12||12; return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' '+p(h)+':'+p(d.getMinutes())+' '+ap; }
+function getProject(id){ return projects.find(p=>p.id===id) || null; }
+function addDays(ddmmyyyy, days){
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(ddmmyyyy||'').trim()); if(!m) return '';
+  const d = new Date(Number(m[3]), Number(m[2])-1, Number(m[1])); if(isNaN(d)) return '';
+  d.setDate(d.getDate()+Number(days||0));
+  const p = n => String(n).padStart(2,'0'); return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear();
+}
+
+/* ================= storage ================= */
+const K_FILES='arch:files', K_STATUS='arch:status', K_EST='arch:est', K_CHAT='arch:chat:', K_CLIENTS='arch:clients', K_ENG='arch:eng', K_PROJ='arch:proj', K_ASSIGN='arch:assign', K_APPROVED='arch:approved';
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+
+let MODE = null;
+let dbPromise = null;
+const LS_MAX_FILE = 3*1024*1024;
+const IDB_MAX_FILE = 80*1024*1024;
+
+function idbOpen(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((res,rej)=>{
+    let settled=false;
+    const t = setTimeout(()=>{ if(!settled){ settled=true; rej(new Error('idb-timeout')); } }, 1200);
+    let rq;
+    try{ rq = indexedDB.open('archistro', 1); }catch(e){ clearTimeout(t); settled=true; return rej(e); }
+    rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore('files'); }catch(e){} };
+    rq.onsuccess = ()=>{ if(settled) return; settled=true; clearTimeout(t); res(rq.result); };
+    rq.onerror = ()=>{ if(settled) return; settled=true; clearTimeout(t); rej(rq.error||new Error('idb-error')); };
+    rq.onblocked = ()=>{};
+  });
+  return dbPromise;
+}
+async function ensureMode(){
+  if(MODE) return MODE;
+  try{ await idbOpen(); MODE='idb'; }catch(e){ MODE='ls'; }
+  return MODE;
+}
+function idbPut(db, key, blob){ return new Promise((res,rej)=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').put(blob,key); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); }); }
+function idbGet(db, key){ return new Promise((res,rej)=>{ const tx=db.transaction('files','readonly'); const rq=tx.objectStore('files').get(key); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); }); }
+function idbDel(db, key){ return new Promise((res,rej)=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(key); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); }); }
+function blobToDataURL(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(fr.error); fr.readAsDataURL(file); }); }
+function dataURLtoBlob(u){ const parts=String(u).split(','); const mime=(parts[0].match(/:(.*?);/)||[])[1]||'application/octet-stream'; const bin=atob(parts[1]); const len=bin.length; const arr=new Uint8Array(len); for(let i=0;i<len;i++) arr[i]=bin.charCodeAt(i); return new Blob([arr],{type:mime}); }
+
+function filesAll(){ const a = LS.get(K_FILES, []); return Array.isArray(a)? a : []; }
+function filesFor(pid, scope){ return filesAll().filter(f=>f.pid===pid && f.scope===scope); }
+function fileById(id){ return filesAll().find(f=>f.id===id) || null; }
+function indexAdd(rec){ const a=filesAll(); a.push(rec); if(!LS.set(K_FILES,a)){ toast('مساحة تخزين المتصفح امتلأت'); return false; } return true; }
+function indexDel(id){ LS.set(K_FILES, filesAll().filter(f=>f.id!==id)); }
+
+async function putBytes(id, file){
+  const mode = await ensureMode();
+  if(mode==='idb'){
+    const db = await idbOpen();
+    await idbPut(db, 'f:'+id, file);
+    return 'idb';
+  }
+  if(file.size > LS_MAX_FILE) throw new Error('toobig');
+  const dataUrl = await blobToDataURL(file);
+  try{ localStorage.setItem('arch:blob:'+id, dataUrl); }
+  catch(e){ throw new Error('quota'); }
+  return 'ls';
+}
+
+async function addFiles(pid, scope, fileList, by, disc){
+  const arr = Array.from(fileList||[]);
+  if(!arr.length) return;
+  await ensureMode();
+  const limit = MODE==='idb' ? IDB_MAX_FILE : LS_MAX_FILE;
+  let ok=0; const bad=[]; const added=[];
+  for(const f of arr){
+    if(f.size > limit){ bad.push(f.name+' — أكبر من الحد ('+fmtSize(limit)+')'); continue; }
+    const id = 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    try{
+      const mode = await putBytes(id, f);
+      const rec = {id, pid, scope, name:f.name, size:f.size, type:f.type||'', ts:Date.now(), by: by||'م/ إبراهيم عادل', mode, disc: disc||''};
+      if(indexAdd(rec)){ ok++; added.push(id); }
+    }catch(err){
+      const why = err.message==='quota' ? 'مساحة التخزين في المتصفح امتلأت'
+                : err.message==='toobig' ? 'أكبر من الحد المسموح'
+                : 'تعذر الحفظ';
+      bad.push(f.name+' — '+why);
+    }
+  }
+  if(ok) toast('تم رفع '+ok+' ملف وحفظه داخل المتصفح');
+  if(bad.length) showAlert('مشكلة في رفع بعض الملفات', bad);
+  if(ok && typeof onFilesAdded==='function') onFilesAdded(pid, scope, added);
+  route();
+}
+
+async function downloadFile(id){
+  const rec = fileById(id);
+  if(!rec) return toast('الملف غير موجود');
+  let blob = null;
+  try{
+    if(rec.mode==='idb'){ const db = await idbOpen(); blob = await idbGet(db, 'f:'+rec.id); }
+    else { const d = localStorage.getItem('arch:blob:'+rec.id); blob = d ? dataURLtoBlob(d) : null; }
+  }catch(e){ blob = null; }
+  if(!blob) return toast('الملف مش موجود في تخزين المتصفح');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = rec.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  toast('جاري تنزيل: '+rec.name);
+}
+
+async function deleteFile(id){
+  const rec = fileById(id); if(!rec) return;
+  if(!confirm('تحذف الملف "'+rec.name+'"؟')) return;
+  try{
+    if(rec.mode==='idb'){ const db = await idbOpen(); await idbDel(db, 'f:'+rec.id); }
+    else { localStorage.removeItem('arch:blob:'+rec.id); }
+  }catch(e){}
+  indexDel(id);
+  toast('تم حذف الملف');
+  route();
+}
+
+function storageText(){
+  if(MODE==='idb') return 'الملفات بتتحفظ داخل المتصفح (IndexedDB) على الجهاز ده، وبتفضل بعد ما تقفل الصفحة. أقصى حجم للملف الواحد ٨٠ ميجا.';
+  if(MODE==='ls')  return 'الملفات بتتحفظ داخل المتصفح (localStorage) على الجهاز ده، وبتفضل بعد ما تقفل الصفحة. الحد هنا صغير: ٣ ميجا للملف الواحد وحوالي ٥ ميجا للإجمالي.';
+  return 'جاري تجهيز التخزين…';
+}
+function storageChip(){ return '<div class="note" id="storageNote">'+esc(storageText())+'</div>'; }
+function probeStorage(){ ensureMode().then(()=>{ const el=$('#storageNote'); if(el) el.textContent = storageText(); }); }
+
+/* ================= rail ================= */
+const RAIL = [
+  {key:'home', label:'الرئيسية', icon:'home'},
+  {key:'projects', label:'مشاريع التصميم', icon:'project'},
+  {key:'clients', label:'العملاء', icon:'client'},
+  {key:'engineers', label:'المهندسين', icon:'engineer'},
+  {key:'sections', label:'أقسام المشاريع', icon:'grid'},
+  {key:'newproject', label:'مشروع جديد', icon:'plus', action:'newproject'}
+];
+const SUBITEMS = [
+  {key:'project',  label:'بيانات المشروع', icon:'upload', up:'att',   tip:'رفع مرفقات المشروع (ملفات العميل)'},
+  {key:'work',     label:'بيئة العمل',     icon:'upload', up:'work',  tip:'رفع ملفات المهندسين المنتهية'},
+  {key:'chat',     label:'محادثات الموظفين', icon:'chat', up:null,    tip:'فتح المحادثات'},
+  {key:'estimate', label:'تقدير المشروع',  icon:'clock',  up:null,    tip:'تقدير المدة الزمنية'},
+  {key:'deliv',    label:'تسليم المشروع',  icon:'upload', up:'deliv', tip:'رفع حزمة التسليم النهائية'}
+];
+function renderRail(active, id, sub){
+  const showSub = !!id && SUBITEMS.some(s=>s.key===sub);
+  const subs = showSub ? '<div class="subitems">'+SUBITEMS.map(si=>{
+      const on = si.key===sub;
+      const btn = si.up
+        ? '<button class="sicon'+(on?' on':'')+'" title="'+esc(si.tip)+'" data-up="'+si.up+'" data-pid="'+esc(id)+'">'+svg(si.icon,14)+'</button>'
+        : '<button class="sicon'+(on?' on':'')+'" title="'+esc(si.tip)+'" data-go="'+si.key+'" data-pid="'+esc(id)+'">'+svg(si.icon,14)+'</button>';
+      return '<div class="subitem'+(on?' active':'')+'" data-go="'+si.key+'" data-pid="'+esc(id)+'"><span class="sl">'+si.label+'</span>'+btn+'</div>';
+    }).join('')+'</div>' : '';
+  $('#rail').innerHTML = RAIL.map(r=>{
+    const item = r.action
+      ? '<div class="rail-item" data-action="'+r.action+'" title="افتح فورم مشروع جديد"><div class="ic">'+svg(r.icon)+'</div><div class="lbl">'+r.label+'</div></div>'
+      : '<div class="rail-item'+(r.key===active?' active':'')+'" data-nav="'+r.key+'"><div class="ic">'+svg(r.icon)+'</div><div class="lbl">'+r.label+'</div></div>';
+    return (r.key==='projects' && showSub) ? item + subs : item;
+  }).join('') + '<div class="rail-sep"></div><div class="note" style="padding:0 8px">كل الملفات والبيانات محفوظة داخل المتصفح على الجهاز ده.</div>';
+}
+
+/* ================= upload plumbing ================= */
+let pendingUpload = null;
+function pickFiles(pid, scope, disc){
+  pendingUpload = {pid, scope, disc: disc || '', by: ($('#bySel') && $('#bySel').value) || 'م/ إبراهيم عادل'};
+  const inp = $('#fileInput'); inp.value=''; inp.click();
+}
+$('#fileInput').addEventListener('change', e=>{
+  if(!pendingUpload) return;
+  const p = pendingUpload; pendingUpload = null;
+  addFiles(p.pid, p.scope, e.target.files, p.by, p.disc);
+});
+
+/* ================= events ================= */
+document.addEventListener('click', e=>{
+  const act = e.target.closest('[data-action]');
+  if(act){ if(act.dataset.action==='newproject') addProjectModal(); return; }
+  const nav = e.target.closest('[data-nav]');
+  if(nav){ location.hash = '#/' + nav.dataset.nav; return; }
+  const up = e.target.closest('[data-up]');
+  if(up){ e.stopPropagation(); pickFiles(up.dataset.pid, up.dataset.up); return; }
+  const go = e.target.closest('[data-go]');
+  if(go){ location.hash = '#/p/' + go.dataset.pid + '/' + go.dataset.go; return; }
+  const estb = e.target.closest('[data-est]');
+  if(estb){ location.hash = '#/p/' + estb.dataset.est + '/estimate'; return; }
+  const chatb = e.target.closest('[data-chat]');
+  if(chatb){ location.hash = '#/p/' + chatb.dataset.chat + '/chat'; return; }
+  const delivb = e.target.closest('[data-deliv]');
+  if(delivb){ const pid = delivb.dataset.deliv; location.hash = '#/p/' + pid + '/deliv'; setTimeout(()=>pickFiles(pid,'deliv'), 80); return; }
+  const open = e.target.closest('[data-open]');
+  if(open){ location.hash = '#/p/' + open.dataset.open + '/project'; return; }
+  const dl = e.target.closest('[data-dl]');
+  if(dl){ downloadFile(dl.dataset.dl); return; }
+  const del = e.target.closest('[data-del]');
+  if(del){ deleteFile(del.dataset.del); return; }
+  const note = e.target.closest('[data-note]');
+  if(note){ toast(note.dataset.note); return; }
+  if(e.target.closest('[data-close]') || e.target.id==='modalBack'){ closeModal(); return; }
+});
+
+/* ================= modal ================= */
+function openModal(html){ $('#modal').innerHTML = html; $('#modalBack').classList.add('open'); }
+function closeModal(){ $('#modalBack').classList.remove('open'); }
+function showAlert(title, lines){
+  openModal('<div class="modal-head"><span>'+esc(title)+'</span><button class="icon-btn" data-close="1" title="إغلاق">✕</button></div>'+
+    '<div class="modal-body"><div class="warn">'+lines.map(l=>esc(l)).join('<br>')+'</div>'+
+    '<div class="note">الحد ده جاي من المتصفح نفسه لما الصفحة بتتفتح من الجهاز من غير سيرفر. لو الملفات عندك أكبر من كده، نقدر نظبط النسخة اللي بتتثبت على الجهاز تشتغل بقاعدة بيانات محلية.</div></div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" data-close="1">تمام</button></div>');
+}
+
+/* ================= router ================= */
+function route(){
+  const h = (location.hash || '#/home').replace('#/','');
+  const parts = h.split('/');
+  const key = parts[0] || 'home';
+  if(key==='project' && parts[1]){ location.hash = '#/p/'+parts[1]+'/project'; return; }
+  const id = parts[1] || '';
+  const sub = parts[2] || 'project';
+  const isProj = (key==='p');
+  renderRail(isProj ? 'project' : key, isProj ? id : '', isProj ? sub : '');
+  const v = $('#view');
+  v.scrollTop = 0;
+  if(key==='p') v.innerHTML = viewProject(id, sub);
+  else if(key==='projects') v.innerHTML = viewProjects();
+  else if(key==='clients') v.innerHTML = viewClients();
+  else if(key==='engineers') v.innerHTML = viewEngineers();
+  else if(key==='sections') v.innerHTML = viewSections(parts[1] ? decodeURIComponent(parts[1]) : '');
+  else if(key==='client') v.innerHTML = viewClientProjects(parts[1] ? decodeURIComponent(parts[1]) : '');
+  else v.innerHTML = viewHome();
+  probeStorage();
+}
+window.addEventListener('hashchange', route);
+
+/* ================= shared bits ================= */
+const state = { filter:'الكل', q:'', sub:'project' };
+
+function statusOf(p){ const o = LS.get(K_STATUS, {}); return (o && o[p.id]) || p.status; }
+function allProjects(){ const extra = LS.get(K_PROJ, []); return projects.concat(Array.isArray(extra)? extra : []); }
+function listProjects(){
+  const est = LS.get(K_EST, {}) || {};
+  return allProjects().map(p => {
+    const e = est[p.id] || {};
+    const asg = (LS.get(K_ASSIGN, {}) || {})[p.id] || [];
+    return Object.assign({}, p, {
+      status: statusOf(p),
+      start: e.start || p.start,
+      end: e.end || p.end,
+      engineers: asg.length ? asg.length : p.engineers
+    });
+  });
+}
+function isLate(p){
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(p.end||'')); if(!m) return false;
+  const end = new Date(Number(m[3]), Number(m[2])-1, Number(m[1]));
+  return p.status!=='منتهية' && end < new Date();
+}
+
+function summaryBar(){
+  const list = listProjects();
+  const total = list.length;
+  const running = list.filter(p=>p.status==='جارية').length;
+  const done = list.filter(p=>p.status==='منتهية').length;
+  return '<div class="panel" style="padding:11px 16px;margin-bottom:14px;display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:#31485F">'+
+    '<div>إجمالي المشاريع: <b>'+total+'</b></div>'+
+    '<div>جارية: <b>'+running+'</b></div>'+
+    '<div>منتهية: <b>'+done+'</b></div>'+
+  '</div>';
+}
+
+function projectsTable(list){
+  return '<div class="table-wrap"><table class="ptable"><thead><tr>'+
+    '<th style="width:44px">م</th><th>اسم المشروع</th><th>المشروع ID</th><th>الحالة</th><th>عدد المهندسين</th><th>المهام</th><th>تاريخ بداية</th><th>تاريخ نهاية</th><th style="width:126px">الاجراءات</th>'+
+    '</tr></thead><tbody id="ptbody">'+list.map((p,i)=>
+      '<tr data-row="'+esc((p.name+' '+p.id+' '+p.client).toLowerCase())+'">'+
+        '<td class="num">'+(i+1)+'</td>'+
+        '<td><b>'+esc(p.name)+'</b></td>'+
+        '<td class="idc">'+esc(p.id)+'</td>'+
+        '<td>'+chip(p.status)+'</td>'+
+        '<td>'+esc(String(p.engineers))+'</td>'+
+        '<td>'+esc(String(p.tasks))+'</td>'+
+        '<td dir="ltr" style="text-align:right">'+esc(p.start)+'</td>'+
+        '<td dir="ltr" style="text-align:right">'+esc(p.end)+'</td>'+
+        '<td><span class="acts">'+
+          '<button class="act bldg" data-est="'+esc(p.id)+'" title="تقدير المشروع (عدد الأيام)">'+svg('building',14)+'</button>'+
+          '<button class="act" data-chat="'+esc(p.id)+'" title="محادثة الفريق">'+svg('chatDots',14)+'</button>'+
+          '<button class="act" data-open="'+esc(p.id)+'" title="فتح المشروع">'+svg('eye',14)+'</button>'+
+          '<button class="act" data-deliv="'+esc(p.id)+'" title="رفع تسليم المشروع">'+svg('upload',14)+'</button>'+
+        '</span></td>'+
+      '</tr>').join('')+
+    '</tbody></table></div>';
+}
+
+function filterStrip(){
+  const list = listProjects();
+  const opts = [['الكل', list.length],['جارية', list.filter(p=>p.status==='جارية').length],['منتهية', list.filter(p=>p.status==='منتهية').length],['موقوفة', list.filter(p=>p.status==='موقوفة').length],['تحت الدراسة', list.filter(p=>p.status==='تحت الدراسة').length]];
+  return '<div class="filterstrip">'+opts.map(o=>'<button class="fbtn'+(state.filter===o[0]?' active':'')+'" data-filter="'+esc(o[0])+'">'+esc(o[0])+' ('+o[1]+')</button>').join('')+'</div>';
+}
+
+function applyFilter(name){
+  state.filter = name;
+  const list = listProjects();
+  document.querySelectorAll('#ptbody tr').forEach((tr, i)=>{
+    const p = list[i]; if(!p) return;
+    const okStatus = name==='الكل' || p.status===name;
+    const q = (state.q||'').trim().toLowerCase();
+    const okQ = !q || tr.dataset.row.indexOf(q) >= 0;
+    tr.style.display = (okStatus && okQ) ? '' : 'none';
+  });
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active', b.dataset.filter===name));
+}
+document.addEventListener('click', e=>{
+  const f = e.target.closest('[data-filter]');
+  if(f){ applyFilter(f.dataset.filter); }
+});
+
+/* ================= home ================= */
+function viewHome(){
+  const list = listProjects();
+  return '<div class="page-head"><div><div class="crumb">الرئيسية</div><h1>لوحة المتابعة</h1></div>'+
+    '<button class="btn btn-primary btn-mini" onclick="addProjectModal()">'+svg('plus',14)+' إضافة مشروع</button></div>'+
+    summaryBar()+
+    '<div class="panel" style="padding:14px 14px 8px">'+
+      '<div class="secrow"><div><div class="t">مشاريع التصميم</div><div class="s">كل المشاريع وحالتها</div></div>'+
+        '<div class="searchbox" style="max-width:280px"><input id="q" placeholder="ابحث باسم المشروع أو الـ ID" oninput="onSearch(this.value)"><span style="position:absolute;inset-inline-start:12px;top:9px;color:var(--muted)">'+svg('search',16)+'</span></div>'+
+      '</div>'+
+      projectsTable(list)+
+      filterStrip()+
+    '</div>';
+}
+function onSearch(v){ state.q = v||''; applyFilter(state.filter); }
+
+/* ================= projects ================= */
+function viewProjects(){
+  const list = listProjects();
+  return '<div class="page-head"><div><div class="crumb">الرئيسية / مشاريع التصميم</div><h1>مشاريع التصميم</h1></div>'+
+    '<button class="btn btn-primary btn-mini" onclick="addProjectModal()">'+svg('plus',14)+' إضافة مشروع</button></div>'+
+    '<div class="panel" style="padding:14px 14px 8px">'+
+      '<div class="secrow"><div><div class="t">جدول المشاريع</div><div class="s">'+list.length+' مشروع مسجل</div></div>'+
+        '<div class="searchbox" style="max-width:280px"><input id="q" placeholder="ابحث باسم المشروع أو الـ ID" oninput="onSearch(this.value)"><span style="position:absolute;inset-inline-start:12px;top:9px;color:var(--muted)">'+svg('search',16)+'</span></div>'+
+      '</div>'+
+      projectsTable(list)+
+      filterStrip()+
+    '</div>';
+}
+
+/* ================= clients ================= */
+function viewClients(){
+  const extra = LS.get(K_CLIENTS, []);
+  const list = clients.concat(extra);
+  return '<div class="page-head"><div><div class="crumb">الرئيسية / العملاء</div><h1>العملاء</h1></div>'+
+    '<button class="btn btn-primary btn-mini" onclick="addClientModal()">'+svg('plus',14)+' إضافة عميل</button></div>'+
+    '<div class="table-wrap"><table><thead><tr><th style="width:44px">م</th><th>العميل</th><th>الشركة</th><th>الهاتف</th><th>المدينة</th><th>عدد المشاريع</th></tr></thead><tbody>'+
+    list.map((c,i)=>{
+      const n = clientProjectCount(c.name);
+      return '<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.company)+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone)+'</td><td>'+esc(c.city)+'</td>'+
+        '<td>'+(n? '<button class="linkbtn" data-client="'+esc(c.name)+'" title="اعرض مشاريع العميل">'+n+'</button>' : '<span style="color:var(--muted)">0</span>')+'</td></tr>';
+    }).join('')+
+    '</tbody></table></div>';
+}
+function addClientModal(){
+  openModal('<div class="modal-head"><span>إضافة عميل</span><button class="icon-btn" data-close="1" title="إغلاق">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="field"><label>اسم العميل</label><input id="cName" placeholder="اسم العميل"></div>'+
+      '<div class="field"><label>الشركة</label><input id="cCompany" placeholder="اسم الشركة"></div>'+
+      '<div class="field"><label>الهاتف</label><input id="cPhone" placeholder="01xxxxxxxxx"></div>'+
+      '<div class="field"><label>المدينة</label><input id="cCity" placeholder="المدينة"></div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" onclick="saveClient()">حفظ</button><button class="btn btn-ghost" data-close="1">إلغاء</button></div>');
+}
+function saveClient(){
+  const name = ($('#cName').value||'').trim();
+  if(!name) return toast('اكتب اسم العميل');
+  const extra = LS.get(K_CLIENTS, []);
+  extra.push({id:'CL-'+(extra.length+6), name, company:($('#cCompany').value||'').trim(), phone:($('#cPhone').value||'').trim(), city:($('#cCity').value||'').trim(), projects:0});
+  LS.set(K_CLIENTS, extra);
+  closeModal(); toast('تم إضافة العميل'); route();
+}
+
+/* ================= engineers (grouped by discipline) ================= */
+const DISC_ORDER = ['كهربا','ميكانيكا','إنشائي','معماري'];
+function allEngineers(){ const extra = LS.get(K_ENG, []); return engineers.concat(Array.isArray(extra)? extra : []); }
+function engGroups(){
+  const all = allEngineers();
+  const groups = DISC_ORDER.map(d=>({disc:d, list: all.filter(e=>e.disc===d)}));
+  const other = all.filter(e=>DISC_ORDER.indexOf(e.disc) < 0);
+  if(other.length) groups.push({disc:'غير محدد', list:other});
+  return groups.filter(g=>g.list.length).map(g=>({
+    disc: g.disc,
+    list: g.list.slice().sort((a,b)=>(a.role==='مدير قسم'?0:1)-(b.role==='مدير قسم'?0:1))
+  }));
+}
+function viewEngineers(){
+  const groups = engGroups();
+  return '<div class="page-head"><div><div class="crumb">الرئيسية / المهندسين</div><h1>المهندسين</h1></div>'+
+    '<button class="btn btn-primary btn-mini" onclick="addEngineerModal()">'+svg('plus',14)+' إضافة مهندس</button></div>'+
+    groups.map(g=>{
+      const head = g.list.filter(e=>e.role==='مدير قسم');
+      return '<div class="panel" style="margin-bottom:14px">'+
+        '<div class="secrow"><div><div class="t">قسم '+esc(g.disc)+'</div><div class="s">'+
+          (head.length? 'مدير القسم: '+esc(head.map(h=>h.name).join(' · ')) : 'مفيش مدير قسم محدد')+
+          ' · '+g.list.length+' مهندس</div></div></div>'+
+        '<div class="table-wrap"><table><thead><tr><th style="width:44px">م</th><th>الاسم</th><th>الصفة</th><th>التخصص</th><th>مشاريع نشطة</th></tr></thead><tbody>'+
+        g.list.map((e,i)=>'<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(e.name)+'</b></td>'+
+          '<td>'+(e.role==='مدير قسم'? '<span class="chip blue">مدير قسم</span>' : '<span class="chip slate">مهندس</span>')+'</td>'+
+          '<td>'+esc(e.disc)+'</td><td>'+esc(String(e.active||0))+'</td></tr>').join('')+
+        '</tbody></table></div></div>';
+    }).join('');
+}
+function addEngineerModal(){
+  openModal('<div class="modal-head"><span>إضافة مهندس</span><button class="icon-btn" data-close="1" title="إغلاق">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="field"><label>اسم المهندس</label><input id="eName" placeholder="م/ اسم المهندس"></div>'+
+      '<div class="field"><label>التخصص</label><select id="eDisc">'+DISC_ORDER.map(d=>'<option>'+esc(d)+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label>الصفة</label><select id="eRole"><option>مهندس</option><option>مدير قسم</option></select></div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" onclick="saveEngineer()">حفظ</button><button class="btn btn-ghost" data-close="1">إلغاء</button></div>');
+}
+function saveEngineer(){
+  const name = ($('#eName').value||'').trim();
+  if(!name) return toast('اكتب اسم المهندس');
+  const rec = {id:'EN-'+Date.now().toString(36).toUpperCase(), name:name, disc:$('#eDisc').value, role:$('#eRole').value, active:0};
+  const extra = LS.get(K_ENG, []);
+  extra.push(rec);
+  if(!LS.set(K_ENG, extra)) return toast('تعذر الحفظ');
+  closeModal(); toast('تم إضافة '+name); route();
+}
+
+/* ================= project sections ================= */
+const SECTIONS = ['كهربا','ميكانيكا','إنشائي','معماري','الكل'];
+function sectionsOf(p){
+  if(Array.isArray(p.sections) && p.sections.length) return p.sections;
+  if(p.section) return [p.section];
+  return ['الكل'];
+}
+function inSection(p, disc){ const s = sectionsOf(p); return s.indexOf('الكل')>=0 || s.indexOf(disc)>=0; }
+function sectCount(sec){ return listProjects().filter(p=>inSection(p, sec)).length; }
+function viewSections(disc){
+  if(!disc){
+    return '<div class="page-head"><div><div class="crumb">الرئيسية / أقسام المشاريع</div><h1>أقسام المشاريع</h1></div></div>'+
+      '<div class="panel"><div class="secrow"><div><div class="t">أقسام المكتب</div><div class="s">افتح القسم تشوف مشاريعه لوحده — من غير ما يتغير جدول المشاريع الأساسي</div></div></div>'+
+      '<div class="tiles" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+
+        SECTIONS.map(s=>'<div class="tile" data-sec="'+esc(s)+'"><div class="ico">'+svg('grid',22)+'</div><div class="t">'+esc(s)+'</div><div class="s">'+sectCount(s)+' مشروع</div></div>').join('')+
+      '</div></div>';
+  }
+  const list = listProjects().filter(p=>inSection(p, disc));
+  const pills = SECTIONS.map(s=>'<button class="pill2'+(s===disc?' active':'')+'" data-sec="'+esc(s)+'">'+esc(s)+' ('+sectCount(s)+')</button>').join('');
+  return '<div class="page-head"><div><div class="crumb">الرئيسية / أقسام المشاريع / '+esc(disc)+'</div><h1>مشاريع قسم '+esc(disc)+'</h1></div>'+
+    '<button class="btn btn-primary btn-mini" onclick="addProjectModal()">'+svg('plus',14)+' إضافة مشروع</button></div>'+
+    '<div class="panel" style="padding:14px 14px 8px">'+
+      '<div class="proj-pills" style="margin-bottom:12px">'+pills+'</div>'+
+      (list.length? projectsTable(list) : '<div class="empty">مفيش مشاريع في القسم ده لسه.</div>')+
+    '</div>';
+}
+document.addEventListener('click', e=>{
+  const s = e.target.closest('[data-sec]');
+  if(s){ location.hash = '#/sections/' + encodeURIComponent(s.dataset.sec); }
+});
+
+/* ================= add project ================= */
+let pickSections = ['الكل'];
+function renderPickChips(){
+  const box = $('#pSecSet'); if(!box) return;
+  Array.from(box.querySelectorAll('[data-pick]')).forEach(b=>{
+    b.classList.toggle('active', pickSections.indexOf(b.dataset.pick) >= 0);
+  });
+}
+function togglePick(sec){
+  if(sec==='الكل'){ pickSections = ['الكل']; }
+  else {
+    pickSections = pickSections.filter(s=>s!=='الكل');
+    if(pickSections.indexOf(sec) >= 0) pickSections = pickSections.filter(s=>s!==sec);
+    else pickSections.push(sec);
+  }
+  renderPickChips();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-pick]');
+  if(b){ e.preventDefault(); togglePick(b.dataset.pick); }
+});
+
+function addProjectModal(){
+  pickSections = ['الكل'];
+  const today = new Date(); const p2 = n=>String(n).padStart(2,'0');
+  const t = p2(today.getDate())+'-'+p2(today.getMonth()+1)+'-'+today.getFullYear();
+  openModal('<div class="modal-head"><span>إضافة مشروع</span><button class="icon-btn" data-close="1" title="إغلاق">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="field"><label>اسم المشروع</label><input id="pName" placeholder="اسم المشروع أو العميل"></div>'+
+      '<div class="field"><label>العميل</label><input id="pClient" placeholder="اسم العميل"></div>'+
+      '<div class="field"><label>مدير المشروع</label><input id="pManager" value="م/ إبراهيم عادل"></div>'+
+      '<div class="grid3" style="gap:12px">'+
+        '<div class="field"><label>تاريخ البداية</label><input id="pStart" value="'+t+'" placeholder="dd-mm-yyyy" oninput="projDatesSync(\'start\')"></div>'+
+        '<div class="field"><label>تاريخ النهاية</label><input id="pEnd" placeholder="dd-mm-yyyy" oninput="projDatesSync(\'end\')"></div>'+
+        '<div class="field"><label>عدد الأيام</label><input id="pDays" type="number" min="0" placeholder="مثال: 45" oninput="projDatesSync(\'days\')"></div>'+
+      '</div>'+
+      '<div class="field"><label>الأقسام (تقدر تختار أكتر من قسم)</label>'+
+        '<div class="chipset" id="pSecSet">'+SECTIONS.map(s=>'<button type="button" class="pickchip" data-pick="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'+
+      '</div>'+
+      '<div class="grid2" style="gap:12px">'+
+        '<div class="field"><label>حالة المشروع</label><select id="pStatus">'+
+          ['جارية','منتهية','تحت الدراسة','موقوفة'].map(s=>'<option>'+esc(s)+'</option>').join('')+
+        '</select></div>'+
+        '<div class="field"><label>عدد المهندسين</label><input id="pEng" type="number" min="0" value="1"></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" onclick="saveProject()">حفظ المشروع</button><button class="btn btn-ghost" data-close="1">إلغاء</button></div>');
+  renderPickChips();
+}
+function dmyToDate(v){
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(v||'').trim());
+  return m ? new Date(Number(m[3]), Number(m[2])-1, Number(m[1])) : null;
+}
+function dateToDmy(dt){ const p = n=>String(n).padStart(2,'0'); return p(dt.getDate())+'-'+p(dt.getMonth()+1)+'-'+dt.getFullYear(); }
+function projDatesSync(src){
+  const sEl = $('#pStart'), eEl = $('#pEnd'), dEl = $('#pDays');
+  if(!sEl || !eEl || !dEl) return;
+  const s = dmyToDate(sEl.value), en = dmyToDate(eEl.value);
+  const days = Number(dEl.value);
+  if(src === 'days'){
+    if(s && days > 0){ const d2 = new Date(s.getTime()); d2.setDate(d2.getDate()+days); eEl.value = dateToDmy(d2); }
+    return;
+  }
+  if(src === 'end'){
+    if(s && en){ const diff = Math.round((en.getTime()-s.getTime())/86400000); if(diff >= 0) dEl.value = diff; }
+    return;
+  }
+  /* start changed: keep days authoritative if present, else derive from the end date */
+  if(s && days > 0){ const d3 = new Date(s.getTime()); d3.setDate(d3.getDate()+days); eEl.value = dateToDmy(d3); }
+  else if(s && en){ const diff = Math.round((en.getTime()-s.getTime())/86400000); if(diff >= 0) dEl.value = diff; }
+}
+
+function saveProject(){
+  const name = ($('#pName').value||'').trim();
+  if(!name) return toast('اكتب اسم المشروع');
+  if(!pickSections.length) return toast('اختار قسم واحد على الأقل');
+  const secs = pickSections.slice();
+  const start = ($('#pStart').value||'').trim();
+  const end = ($('#pEnd').value||'').trim();
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(start);
+  const stamp = m ? (m[3]+'-'+m[2]+'-'+m[1]) : new Date().toISOString().slice(0,10);
+  const rec = {
+    id: 'INS-KF-cc-'+stamp+'-'+(allProjects().length+1),
+    section: secs.length===1 ? secs[0] : (secs.indexOf('الكل')>=0 ? 'الكل' : secs.join(' + ')),
+    sections: secs,
+    name: name,
+    client: ($('#pClient').value||'').trim() || 'لم يتم التحديد بعد',
+    manager: ($('#pManager').value||'').trim() || 'م/ إبراهيم عادل',
+    status: ($('#pStatus') && $('#pStatus').value) || 'جارية',
+    fin: 'لم يتم التحديد بعد',
+    site: 'لم يتم التحديد بعد',
+    disc: secs.indexOf('الكل')>=0 ? ['معماري','كهربا','ميكانيكا','إنشائي'] : secs,
+    start: start || '',
+    end: end || '',
+    engineers: Number($('#pEng').value||0),
+    tasks: 0
+  };
+  const extra = LS.get(K_PROJ, []);
+  extra.push(rec);
+  if(!LS.set(K_PROJ, extra)) return toast('تعذر الحفظ');
+  const daysVal = Number(($('#pDays') && $('#pDays').value) || 0);
+  if(daysVal > 0){
+    const est = LS.get(K_EST, {}) || {};
+    est[rec.id] = {start: rec.start, end: rec.end, days: Math.round(daysVal), updated: Date.now()};
+    LS.set(K_EST, est);
+  }
+  closeModal();
+  toast('تم إضافة المشروع');
+  location.hash = '#/projects';
+  route();
+}
+
+/* ================= client projects ================= */
+function clientProjectCount(name){ return listProjects().filter(p=>p.client===name).length; }
+function viewClientProjects(name){
+  const list = listProjects().filter(p=>p.client===name);
+  return '<div class="page-head"><div><div class="crumb">الرئيسية / العملاء / '+esc(name)+'</div><h1>مشاريع '+esc(name)+'</h1></div>'+
+    '<button class="btn btn-ghost btn-mini" onclick="location.hash=\'#/clients\'">رجوع للعملاء</button></div>'+
+    '<div class="panel" style="padding:14px 14px 8px">'+
+      '<div class="secrow"><div><div class="t">مشاريع العميل</div><div class="s">'+list.length+' مشروع مسجل باسم '+esc(name)+'</div></div></div>'+
+      (list.length? projectsTable(list) : '<div class="empty">مفيش مشاريع مسجلة للعميل ده لسه.</div>')+
+    '</div>';
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-client]');
+  if(b){ location.hash = '#/client/' + encodeURIComponent(b.dataset.client); }
+});
+
+/* ================= project engineers ================= */
+function assignOf(pid){ const a = LS.get(K_ASSIGN, {}) || {}; const v = a[pid]; return Array.isArray(v)? v : []; }
+function setAssign(pid, ids){ const a = LS.get(K_ASSIGN, {}) || {}; a[pid] = ids; return LS.set(K_ASSIGN, a); }
+function assignSummary(pid){
+  const ids = assignOf(pid);
+  const all = allEngineers();
+  const parts = DISC_ORDER.map(d=>{
+    const n = all.filter(e=>ids.indexOf(e.id)>=0 && e.disc===d).length;
+    return {disc:d, n:n};
+  }).filter(x=>x.n>0);
+  return {total: ids.length, parts:parts, text: parts.map(x=>x.n+' في '+x.disc).join('، ')};
+}
+function assignSection(p){
+  const ids = assignOf(p.id);
+  const sum = assignSummary(p.id);
+  const cols = DISC_ORDER.map(d=>{
+    const list = allEngineers().filter(e=>ids.indexOf(e.id)>=0 && e.disc===d);
+    const rows = list.length
+      ? list.map(e=>'<div class="assrow"><span>'+esc(e.name)+(e.role==='مدير قسم'? ' <span class="chip blue" style="font-size:10px">مدير قسم</span>':'')+'</span>'+
+          '<button class="act" data-unassign="'+esc(e.id)+'" data-pid="'+esc(p.id)+'" title="شيل المهندس من المشروع">'+svg('trash',13)+'</button></div>').join('')
+      : '<div class="note" style="margin:0 0 8px">مفيش مهندسين من التخصص ده</div>';
+    return '<div style="flex:1;min-width:190px">'+
+      '<div class="mini-lbl">'+esc(d)+' ('+list.length+')</div>'+rows+
+      '<button class="btn btn-ghost btn-mini" style="margin-top:6px" onclick="addAssignModal(\''+esc(p.id)+'\',\''+esc(d)+'\')">'+svg('plus',12)+' إضافة مهندس</button>'+
+    '</div>';
+  }).join('');
+  return '<div class="panel" style="margin-top:14px">'+
+    '<div class="secrow"><div><div class="t">مهندسو المشروع</div>'+
+      '<div class="s">'+(sum.total? esc(sum.text)+' — الإجمالي '+sum.total+' مهندس' : 'اختار المهندسين الشغالين على المشروع من كل تخصص')+'</div></div>'+
+      '<span class="chip blue">'+(sum.total? sum.total+' مهندس' : 'مفيش مهندسين')+'</span></div>'+
+    '<div style="display:flex;gap:18px;flex-wrap:wrap">'+cols+'</div></div>';
+}
+function addAssignModal(pid, disc){
+  const ids = assignOf(pid);
+  const avail = allEngineers().filter(e=>e.disc===disc && ids.indexOf(e.id)<0);
+  if(!avail.length){
+    return showAlert('مفيش مهندسين متاحين في تخصص '+disc, ['كل مهندسين التخصص ده مضافين للمشروع بالفعل، أو مفيش مهندسين مسجلين فيه.',
+      'تقدر تضيف مهندس جديد من صفحة المهندسين في القائمة اليمين.']);
+  }
+  openModal('<div class="modal-head"><span>إضافة مهندس — '+esc(disc)+'</span><button class="icon-btn" data-close="1" title="إغلاق">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="field"><label>اختار المهندس</label><select id="asgSel">'+
+        avail.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+(e.role==='مدير قسم'?' — مدير قسم':'')+'</option>').join('')+
+      '</select></div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" onclick="saveAssign(\''+esc(pid)+'\')">إضافة للمشروع</button><button class="btn btn-ghost" data-close="1">إلغاء</button></div>');
+}
+function saveAssign(pid){
+  const sel = $('#asgSel'); if(!sel) return;
+  const id = sel.value;
+  const ids = assignOf(pid);
+  if(ids.indexOf(id) < 0) ids.push(id);
+  if(!setAssign(pid, ids)) return toast('تعذر الحفظ');
+  closeModal(); toast('تم إضافة المهندس للمشروع'); route();
+}
+function removeAssign(pid, engId){
+  const ids = assignOf(pid).filter(x=>x!==engId);
+  if(!setAssign(pid, ids)) return toast('تعذر الحفظ');
+  toast('تم شيل المهندس من المشروع'); route();
+}
+document.addEventListener('click', e=>{
+  const u = e.target.closest('[data-unassign]');
+  if(u){ removeAssign(u.dataset.pid, u.dataset.unassign); }
+});
+
+/* ================= approvals ================= */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-approve]');
+  if(!b) return;
+  const pid = b.dataset.pid, scope = b.dataset.scope, disc = b.dataset.disc, fid = b.dataset.approve;
+  const was = isApprovedFile(pid, scope, disc, fid);
+  toggleApproval(pid, scope, disc, fid);
+  toast(was ? 'تم إلغاء اعتماد الملف' : 'تم اعتماد الملف لتخصص '+disc);
+  route();
+});
+
+/* ================= project shell ================= */
+const SUB_LABELS = {project:'بيانات المشروع', work:'بيئة العمل', chat:'محادثات الموظفين', estimate:'تقدير المشروع', deliv:'تسليم المشروع'};
+
+function viewProject(id, sub){
+  const p = listProjects().find(x=>x.id===id) || null;
+  if(!p){ return '<div class="page-head"><div><div class="crumb">مشاريع التصميم</div><h1>المشروع غير موجود</h1></div></div>'; }
+  const st = statusOf(p);
+  const cur = SUB_LABELS[sub] ? sub : 'project';
+  const pills = ['project','work','chat','estimate','deliv'].map(k=>
+    '<button class="pill2'+(k===cur?' active':'')+'" data-go="'+k+'" data-pid="'+esc(p.id)+'">'+esc(SUB_LABELS[k])+'</button>').join('');
+  const head = '<div class="proj-head">'+
+      '<div><div class="crumb">مشاريع التصميم &gt; '+esc(st)+' &gt; '+esc(p.name)+'</div><h1>'+esc(p.name)+'</h1></div>'+
+      '<div class="dates">'+
+        '<div class="datebox"><span>تاريخ بداية المشروع:</span><b dir="ltr">'+esc(p.start)+'</b></div>'+
+        '<div class="datebox"><span>تاريخ نهاية المشروع:</span><b dir="ltr">'+esc(p.end)+'</b></div>'+
+        '<div class="datebox"><span>مدة المشروع:</span><b>'+esc(estLabel(p.id))+'</b></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="proj-bar" style="margin-bottom:16px">'+
+      '<div class="proj-pills">'+pills+'</div>'+
+      '<div class="mini-acts"><button class="btn btn-ghost btn-mini" onclick="window.print()">'+svg('print',14)+' طباعة</button></div>'+
+    '</div>';
+  return head + projectBody(p, cur);
+}
+
+function projectBody(p, sub){
+  if(sub==='work') return workSection(p);
+  if(sub==='chat') return chatSection(p);
+  if(sub==='estimate') return estimateSection(p);
+  if(sub==='deliv') return delivSection(p);
+  return projectInfo(p) + assignSection(p) + attachmentsSection(p);
+}
+
+function setStatus(pid, val){
+  const o = LS.get(K_STATUS, {}) || {}; o[pid] = val; LS.set(K_STATUS, o);
+  toast('تم تحديث حالة المشروع إلى: '+val); route();
+}
+
+function assignLine(p){
+  const s = assignSummary(p.id);
+  if(!s.total) return (p.engineers? p.engineers+' مهندس (من غير تحديد)' : 'لسه محدش اتحدد');
+  return s.text+' — الإجمالي '+s.total;
+}
+function projectInfo(p){
+  const st = statusOf(p);
+  return '<div class="panel">'+
+    '<div class="secrow"><div><div class="t">بيانات المشروع</div><div class="s">كل بيانات المشروع في مكان واحد</div></div>'+
+      '<div class="mini-acts"><select id="statusSel" onchange="setStatus(\''+esc(p.id)+'\', this.value)" style="width:auto">'+
+        STATUS.map(s=>'<option'+(s===st?' selected':'')+'>'+esc(s)+'</option>').join('')+
+      '</select></div></div>'+
+    '<div class="grid2">'+
+      '<dl class="dl">'+
+        '<dt>اسم المشروع</dt><dd>'+esc(p.name)+'</dd>'+
+        '<dt>العميل</dt><dd>'+esc(p.client)+'</dd>'+
+        '<dt>مدير المشروع</dt><dd>'+esc(p.manager)+'</dd>'+
+        '<dt>المشروع ID</dt><dd class="idc">'+esc(p.id)+'</dd>'+
+      '</dl>'+
+      '<dl class="dl">'+
+        '<dt>الحالة المادية</dt><dd>'+esc(p.fin)+'</dd>'+
+        '<dt>الموقع</dt><dd>'+esc(p.site)+'</dd>'+
+        '<dt>التخصصات</dt><dd>'+discChips(p.disc)+'</dd>'+
+        '<dt>تاريخ البداية</dt><dd dir="ltr" style="unicode-bidi:isolate;text-align:right">'+esc(p.start||'—')+'</dd>'+
+        '<dt>تاريخ النهاية</dt><dd dir="ltr" style="unicode-bidi:isolate;text-align:right">'+esc(p.end||'—')+'</dd>'+
+        '<dt>مدة المشروع</dt><dd>'+esc(estLabel(p.id))+'</dd>'+
+        '<dt>المهندسون</dt><dd>'+esc(assignLine(p))+'</dd>'+
+      '</dl>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ================= file sections ================= */
+/* approvals: one file per discipline by default; flip MULTI_APPROVE to true to allow several */
+const MULTI_APPROVE = true;   /* he wants several approved files per discipline: new batch ticked, old batch below unticked */
+function approvalsAll(){ return LS.get(K_APPROVED, {}) || {}; }
+function approvedIds(pid, scope, disc){
+  const a = approvalsAll()[pid+'|'+scope] || {};
+  const v = a[disc];
+  if(!v) return [];
+  return Array.isArray(v) ? v : [v];
+}
+function isApprovedFile(pid, scope, disc, fid){ return approvedIds(pid, scope, disc).indexOf(fid) >= 0; }
+function saveApprovals(pid, scope, disc, ids){
+  const a = approvalsAll(); const k = pid+'|'+scope; a[k] = a[k] || {};
+  if(ids && ids.length) a[k][disc] = ids; else delete a[k][disc];
+  return LS.set(K_APPROVED, a);
+}
+function toggleApproval(pid, scope, disc, fid){
+  const cur = approvedIds(pid, scope, disc);
+  if(cur.indexOf(fid) >= 0) return saveApprovals(pid, scope, disc, cur.filter(x=>x!==fid));
+  return saveApprovals(pid, scope, disc, MULTI_APPROVE ? cur.concat([fid]) : [fid]);
+}
+function approvedCount(pid, scope, disc){ return approvedIds(pid, scope, disc).length; }
+function discOfEngineer(name){ const e = allEngineers().find(x=>x.name===name); return e ? e.disc : ''; }
+
+function fileRow(f, pid, scope, disc, showApprove){
+  const isApproved = showApprove && isApprovedFile(pid, scope, disc, f.id);
+  return '<div class="filerow'+(isApproved?' approved':'')+'">'+
+    '<div class="frow-ic">'+svg('file',16)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="fname"><bdi>'+esc(f.name)+'</bdi>'+(isApproved? ' <span class="chip green" style="font-size:10px">النسخة المعتمدة</span>':'')+'</div>'+
+      '<div class="fmeta"><bdi>'+esc(extOf(f.name))+' · '+esc(fmtSize(f.size))+'</bdi> · <span dir="ltr" style="unicode-bidi:isolate">'+esc(fmtDate(f.ts))+'</span> · '+esc(f.by)+'</div></div>'+
+    (showApprove? '<button class="act'+(isApproved?' on':'')+'" data-approve="'+esc(f.id)+'" data-pid="'+esc(pid)+'" data-scope="'+esc(scope)+'" data-disc="'+esc(disc)+'" title="اعتمد الملف كآخر نسخة معتمدة للتخصص">'+svg('check',15)+'</button>':'')+
+    '<button class="act" data-dl="'+esc(f.id)+'" title="تنزيل الملف">'+svg('download',15)+'</button>'+
+    '<button class="act" data-del="'+esc(f.id)+'" title="حذف">'+svg('trash',15)+'</button>'+
+  '</div>';
+}
+
+function groupedFileList(p, scope){
+  const list = filesFor(p.id, scope).slice().sort((a,b)=>b.ts-a.ts);   /* newest first: the new batch on top, old batch underneath */
+  const groups = DISC_ORDER.map(d=>({disc:d, list:list.filter(f=>f.disc===d)})).filter(g=>g.list.length);
+  const rest = list.filter(f=>DISC_ORDER.indexOf(f.disc) < 0);
+  if(rest.length) groups.push({disc:'غير محدد', list:rest});
+  if(!groups.length) return '<div class="empty" style="padding:16px">مفيش ملفات هنا لسه.</div>';
+  return groups.map(g=>{
+    const ap = approvedCount(p.id, scope, g.disc);
+    return '<div class="filegroup">'+
+      '<div class="fgroup-head"><b>'+esc(g.disc)+'</b><span>'+g.list.length+' ملف'+(ap? ' · معتمد: '+ap:' · مفيش معتمد')+'</span></div>'+
+      g.list.map(f=>fileRow(f, p.id, scope, g.disc, true)).join('')+
+    '</div>';
+  }).join('');
+}
+
+function attachmentsSection(p){
+  const list = filesFor(p.id, 'att').slice().sort((a,b)=>b.ts-a.ts);
+  return '<div class="panel" style="margin-top:14px">'+
+    '<div class="secrow"><div><div class="t">مرفقات المشروع</div><div class="s">ملفات المشروع اللي بتيجي من العميل — المهندس يفتحها وينزلها من هنا</div></div>'+
+      '<div class="mini-acts"><button class="btn btn-primary btn-mini" onclick="pickFiles(\''+esc(p.id)+'\',\'att\')">'+svg('upload',14)+' رفع ملف</button></div></div>'+
+    '<div class="dropzone" data-drop="att" data-pid="'+esc(p.id)+'">اسحب الملفات هنا أو اضغط «رفع ملف» — الملف بيتحفظ جوه المتصفح وبينزل تاني بنفس المحتوى.</div>'+
+    (list.length? list.map(f=>fileRow(f, p.id, 'att', '', false)).join('') : '<div class="empty" style="padding:16px">مفيش ملفات هنا لسه.</div>')+
+    storageChip()+
+  '</div>';
+}
+
+function pickWork(pid){ const sel = $('#bySel'); pickFiles(pid, 'work', sel ? discOfEngineer(sel.value) : ''); }
+function pickDeliv(pid){ const sel = $('#delivDisc'); pickFiles(pid, 'deliv', sel ? sel.value : ''); }
+
+function workSection(p){
+  const sel = '<select id="bySel" style="width:auto">'+allEngineers().map(e=>'<option>'+esc(e.name)+'</option>').join('')+'</select>';
+  return '<div class="panel" style="margin-top:14px">'+
+    '<div class="secrow"><div><div class="t">بيئة العمل — ملفات المهندسين</div><div class="s">كل ملف بيتحفظ تحت تخصص المهندس اللي رفعه</div></div>'+
+      '<div class="mini-acts">'+sel+'<button class="btn btn-primary btn-mini" onclick="pickWork(\''+esc(p.id)+'\')">'+svg('upload',14)+' رفع ملف</button></div></div>'+
+    '<div class="dropzone" data-drop="work" data-pid="'+esc(p.id)+'">اسحب الملفات هنا أو اضغط «رفع ملف» — بيتسجل باسم المهندس وتحت تخصصه.</div>'+
+    groupedFileList(p, 'work')+
+    storageChip()+
+  '</div>';
+}
+function delivSection(p){
+  const files = filesFor(p.id, 'deliv');
+  const approvedDiscs = DISC_ORDER.filter(d=>approvedCount(p.id,'deliv',d)>0).length;
+  const top = files.length ? '<span class="chip green">تم رفع '+files.length+' ملف</span>' : '<span class="chip amber">لسه متسلمش</span>';
+  const sel = '<select id="delivDisc" style="width:auto">'+DISC_ORDER.map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>';
+  return '<div class="panel" style="margin-top:14px">'+
+    '<div class="secrow"><div><div class="t">تسليم المشروع</div><div class="s">الحزمة النهائية مقسمة على التخصصات — اختار التخصص قبل الرفع</div></div>'+
+      '<div class="mini-acts">'+top+(approvedDiscs? '<span class="chip blue">'+approvedDiscs+' تخصص معتمد</span>':'')+'</div></div>'+
+    '<div class="mini-acts" style="margin-bottom:10px">'+sel+'<button class="btn btn-primary btn-mini" onclick="pickDeliv(\''+esc(p.id)+'\')">'+svg('upload',14)+' رفع ملف</button></div>'+
+    '<div class="dropzone" data-drop="deliv" data-pid="'+esc(p.id)+'">اسحب الملفات هنا أو اضغط «رفع ملف» — الملف بيتحفظ تحت التخصص المختار.</div>'+
+    groupedFileList(p, 'deliv')+
+    '<div class="note">علامة ✓ جنب أي ملف بتخليه النسخة المعتمدة للتخصص ده'+(MULTI_APPROVE? '.' : '، ولما تعتمد ملف تاني بيتنقل الاعتماد عليه لوحده.')+'</div>'+
+    storageChip()+
+  '</div>';
+}
+
+/* drag & drop */
+document.addEventListener('dragover', e=>{ const z = e.target.closest('[data-drop]'); if(z){ e.preventDefault(); z.style.borderColor='var(--accent)'; } });
+document.addEventListener('dragleave', e=>{ const z = e.target.closest('[data-drop]'); if(z){ z.style.borderColor=''; } });
+document.addEventListener('drop', e=>{
+  const z = e.target.closest('[data-drop]'); if(!z) return;
+  e.preventDefault(); z.style.borderColor='';
+  const sc = z.dataset.drop;
+  let disc = '';
+  if(sc==='work'){ disc = discOfEngineer(($('#bySel')||{}).value || ''); }
+  if(sc==='deliv'){ disc = ($('#delivDisc')||{}).value || ''; }
+  addFiles(z.dataset.pid, sc, e.dataTransfer.files, ($('#bySel') && $('#bySel').value) || 'م/ إبراهيم عادل', disc);
+});
+
+/* ================= estimate ================= */
+function estOf(pid){ const a = LS.get(K_EST, {}) || {}; return a[pid] || null; }
+function estLabel(pid){ const e = estOf(pid); return e && e.days ? (e.days+' يوم') : 'لسه متحددتش'; }
+
+function estimateSection(p){
+  const e = estOf(p.id) || {};
+  const updated = e.updated ? fmtDate(e.updated) : '';
+  return '<div class="panel">'+
+    '<div class="secrow"><div><div class="t">تقدير المشروع</div><div class="s">عدد أيام المشروع وتواريخ البداية والنهاية — بتتحفظ على المشروع وبتظهر في هيدر المشروع وفي بيانات المشروع</div></div></div>'+
+    '<div class="estgrid">'+
+      '<div class="field" style="margin:0"><label>تاريخ بداية المشروع</label>'+
+        '<input id="estStart" value="'+esc(p.start||'')+'" placeholder="dd-mm-yyyy"></div>'+
+      '<div class="field" style="margin:0"><label>تاريخ نهاية المشروع</label>'+
+        '<input id="estEnd" value="'+esc(p.end||'')+'" placeholder="dd-mm-yyyy"></div>'+
+      '<div class="field" style="margin:0"><label>عدد أيام المشروع</label>'+
+        '<input id="estDays" type="number" min="1" step="1" value="'+esc(e.days? String(e.days):'')+'" placeholder="مثال: 45" onkeydown="if(event.key===\'Enter\'){saveEstimate(\''+esc(p.id)+'\')}"></div>'+
+    '</div>'+
+    '<div class="mini-acts" style="margin-top:14px">'+
+      '<button class="btn btn-primary" onclick="saveEstimate(\''+esc(p.id)+'\')">'+svg('check',15)+' حفظ</button>'+
+      (updated? '<span class="note" style="margin:0">آخر حفظ: <span dir="ltr" style="unicode-bidi:isolate">'+esc(updated)+'</span></span>' : '')+
+    '</div>'+
+    '<div class="sumrow">'+
+      '<div>مدة المشروع: <b>'+esc(estLabel(p.id))+'</b></div>'+
+      '<div>من: <b dir="ltr" style="unicode-bidi:isolate">'+esc(p.start||'—')+'</b></div>'+
+      '<div>إلى: <b dir="ltr" style="unicode-bidi:isolate">'+esc(p.end||'—')+'</b></div>'+
+    '</div>'+
+  '</div>';
+}
+function saveEstimate(pid){
+  const s = ($('#estStart').value||'').trim();
+  const en = ($('#estEnd').value||'').trim();
+  const d = ($('#estDays').value||'').trim();
+  const dateRe = /^\d{1,2}-\d{1,2}-\d{4}$/;
+  if(s && !dateRe.test(s)) return toast('تاريخ البداية بالشكل dd-mm-yyyy');
+  if(en && !dateRe.test(en)) return toast('تاريخ النهاية بالشكل dd-mm-yyyy');
+  if(d && (Number(d) <= 0 || !isFinite(Number(d)))) return toast('عدد الأيام لازم يكون رقم أكبر من صفر');
+  if(!s && !en && !d) return toast('اكتب عدد الأيام أو التواريخ الأول');
+  const all = LS.get(K_EST, {}) || {};
+  all[pid] = {start:s, end:en, days: d? Math.round(Number(d)) : null, updated: Date.now()};
+  if(!LS.set(K_EST, all)) return toast('تعذر الحفظ');
+  toast('تم حفظ بيانات تقدير المشروع');
+  route();
+}
+
+function onFilesAdded(pid, scope, ids){
+  if(scope==='chat' && ids && ids.length) chatAddFileMessage(pid, ids[ids.length-1]);
+}
+
+/* ================= chat ================= */
+function chatOf(pid){ const a = LS.get(K_CHAT+pid, null); return Array.isArray(a) ? a : DEFAULT_CHAT.slice(); }
+function chatSave(pid, arr){ LS.set(K_CHAT+pid, arr); }
+function chatAddFileMessage(pid, fileId){
+  const arr = chatOf(pid);
+  arr.push({who:'م/ إبراهيم عادل', role:'مدير المشروع', ts:new Date().toISOString(), me:true, text:'', fileId});
+  chatSave(pid, arr);
+}
+
+function chatSection(p){
+  const msgs = chatOf(p.id);
+  const rows = msgs.map(m=>{
+    let fname = m.demoFile || '';
+    const fid = m.fileId || '';
+    if(fid){ const f = fileById(fid); fname = f ? f.name : '(ملف محذوف)'; }
+    const fileBit = fname
+      ? '<div class="msgfile" '+(fid? 'data-dl="'+esc(fid)+'" title="تنزيل الملف"' : 'title="ملف تجريبي من صورة الشاشة — ارفع ملفك من علامة الرفع"')+'>'+svg('file',13)+' <bdi>'+esc(fname)+'</bdi>'+(fid? ' · تنزيل':'')+'</div>'
+      : '';
+    return '<div class="msgrow'+(m.me?' me':'')+'">'+
+      '<div class="avatar" style="width:30px;height:30px;font-size:12px;'+(m.me?'':'background:#EEF4FC;color:#4A6480;border-color:#DCE6F1')+'">'+esc((m.who||'م').replace('م/','').trim().charAt(0))+'</div>'+
+      '<div class="msgbody"><div class="msgmeta"><b>'+esc(m.who)+'</b><span dir="ltr" style="unicode-bidi:isolate">'+esc(fmtChatTime(m.ts))+'</span></div>'+
+        (m.text? '<div class="msgtext">'+esc(m.text)+'</div>':'')+ fileBit +
+      '</div></div>';
+  }).join('');
+  return '<div class="panel chatpanel">'+
+    '<div class="chathead"><div class="chat-brand"><b>ARCHISTRO</b><span>مكتب أركسترو للاستشارات الهندسية</span></div>'+
+      '<div class="chat-user"><div style="text-align:left"><b>م/ إبراهيم عادل</b><span>مدير المشروع</span></div><div class="avatar" style="width:32px;height:32px;font-size:13px">إ</div></div></div>'+
+    '<div class="msgs" id="chatMsgs">'+rows+'</div>'+
+    '<div style="padding:12px 16px;border-top:1px solid var(--line)">'+
+      '<div class="composer">'+
+        '<button class="icon-btn" title="إرفاق ملف" onclick="pickFiles(\''+esc(p.id)+'\',\'chat\')">'+svg('upload',16)+'</button>'+
+        '<input id="chatInput" placeholder="اكتب رسالة..." onkeydown="if(event.key===\'Enter\'){sendChat(\''+esc(p.id)+'\')}">'+
+        '<button class="btn btn-primary btn-mini" onclick="sendChat(\''+esc(p.id)+'\')">إرسال</button>'+
+      '</div>'+
+      '<div class="note">الرسائل والملفات بتتحفظ داخل المتصفح على الجهاز ده.</div>'+
+    '</div>'+
+  '</div>';
+}
+function sendChat(pid){
+  const inp = $('#chatInput'); const t = (inp.value||'').trim();
+  if(!t) return;
+  const arr = chatOf(pid);
+  arr.push({who:'م/ إبراهيم عادل', role:'مدير المشروع', ts:new Date().toISOString(), me:true, text:t});
+  chatSave(pid, arr);
+  inp.value = '';
+  route();
+  setTimeout(()=>{ const box=$('#chatMsgs'); if(box) box.scrollTop = box.scrollHeight; }, 30);
+}
+
+/* ================= boot ================= */
+if(!location.hash) location.hash = '#/home';
+route();
+probeStorage();
+</script>
+</body>
+</html>
